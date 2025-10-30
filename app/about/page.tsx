@@ -1,52 +1,15 @@
-'use client';
-
 import { Navigation } from "@/components/navigation"
 import { Footer } from "@/components/footer"
 import { Card } from "@/components/ui/card"
-import { Mail, Phone, User } from "lucide-react"
-import { useState, useEffect } from "react"
-
-interface TeamMember {
-  id: number;
-  name: string;
-  role: string;
-  email?: string;
-  phone?: string;
-  bio?: string;
-  image_path?: string;
-  original_filename?: string;
-  order_index: number;
-  is_active: boolean;
-}
+import { Badge } from "@/components/ui/badge"
+import { staticTeamMembers, type StaticTeamMember } from "@/data/static-data";
 
 export default function AboutPage() {
-  const [teamMembers, setTeamMembers] = useState<TeamMember[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
+  const teamMembers = staticTeamMembers.filter(member => member.is_active);
 
-  useEffect(() => {
-    fetchTeamMembers();
-  }, []);
-
-  const fetchTeamMembers = async () => {
-    try {
-      const response = await fetch('http://localhost:3001/api/team-members');
-      if (!response.ok) {
-        throw new Error('Failed to fetch team members');
-      }
-      const data = await response.json();
-      // Filter only active members
-      setTeamMembers(data.filter((member: TeamMember) => member.is_active));
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to load team members');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const getImageUrl = (member: TeamMember) => {
+  const getImageUrl = (member: StaticTeamMember) => {
     if (member.image_path) {
-      return `http://localhost:3001/uploads/members/${member.image_path.split('/').pop()}`;
+      return member.image_path;
     }
     return null;
   };
@@ -67,90 +30,68 @@ export default function AboutPage() {
         <section className="bg-primary text-primary-foreground py-16">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <h1 className="text-5xl font-bold mb-4">About Us</h1>
-            <p className="text-xl opacity-90">Meet the team behind this research project</p>
+            <p className="text-xl opacity-90">Meet our research team and learn about our project</p>
           </div>
         </section>
 
-        {/* Team Members */}
+        {/* Project Overview */}
         <section className="py-20 bg-background">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-            {loading ? (
+            <div className="text-center mb-16">
+              <h2 className="text-4xl font-bold mb-6">Research Project Overview</h2>
+              <p className="text-xl text-muted-foreground max-w-4xl mx-auto leading-relaxed text-justify">
+                The Anuradhapura Atamasthana VR project uses Virtual Reality to preserve and share Sri Lanka's sacred heritage through immersive, interactive experiences. It combines spiritual practice, cultural education, and modern technology by recreating sites like the Ruwanweli Maha Seya in high fidelity and integrating a Bio-Spiritual Resonance Tracker (BSRT) to measure heart rate and meditation effects. The project emphasizes a user-friendly, culturally sensitive interface, multilingual AI chatbot guidance for interactive learning, and optimized 3D models for smooth performance. Altogether, it creates a holistic system that blends culture, spirituality, and technology to promote global cultural understanding, wellness, and historical preservation.
+              </p>
+            </div>
+
+          </div>
+        </section>
+
+        {/* Team Section */}
+        <section className="py-20 bg-muted/50">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center mb-16">
+              <h2 className="text-4xl font-bold mb-6">Our Team</h2>
+              <p className="text-xl text-muted-foreground">
+                Meet the dedicated researchers behind this project
+              </p>
+            </div>
+
+            {teamMembers.length === 0 ? (
               <div className="text-center py-12">
-                <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-                <p className="text-muted-foreground">Loading team members...</p>
-              </div>
-            ) : error ? (
-              <div className="text-center py-12">
-                <p className="text-red-500 mb-4">Error: {error}</p>
-                <button 
-                  onClick={fetchTeamMembers}
-                  className="bg-primary text-primary-foreground px-4 py-2 rounded-lg hover:bg-primary/90"
-                >
-                  Try Again
-                </button>
-              </div>
-            ) : teamMembers.length === 0 ? (
-              <div className="text-center py-12">
-                <User className="h-16 w-16 text-muted-foreground mx-auto mb-4" />
-                <h3 className="text-lg font-semibold mb-2">No Team Members Found</h3>
-                <p className="text-muted-foreground">Team members will be displayed here once they are added.</p>
+                <p className="text-muted-foreground">No team members found.</p>
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                 {teamMembers.map((member) => (
-                  <Card key={member.id} className="p-8 hover:shadow-lg transition-shadow">
-                    <div className="flex items-start gap-6">
-                      {/* Member Photo or Initials */}
-                      <div className="w-20 h-20 bg-primary/10 rounded-full flex items-center justify-center flex-shrink-0">
-                        {getImageUrl(member) ? (
-                          <img
-                            src={getImageUrl(member)!}
-                            alt={member.name}
-                            className="w-16 h-16 rounded-full object-cover"
-                            onError={(e) => {
-                              // Fallback to initials if image fails to load
-                              const target = e.target as HTMLImageElement;
-                              target.style.display = 'none';
-                              const parent = target.parentElement;
-                              if (parent) {
-                                parent.innerHTML = `<div class="w-16 h-16 bg-primary rounded-full flex items-center justify-center text-primary-foreground font-bold text-2xl">${getInitials(member.name)}</div>`;
-                              }
-                            }}
-                          />
-                        ) : (
-                          <div className="w-16 h-16 bg-primary rounded-full flex items-center justify-center text-primary-foreground font-bold text-2xl">
+                  <Card key={member.id} className="p-6 text-center hover:shadow-lg transition-shadow">
+                    <div className="mb-6">
+                      {getImageUrl(member) ? (
+                        <img
+                          src={getImageUrl(member)!}
+                          alt={member.name}
+                          className="w-24 h-24 rounded-full mx-auto mb-4 object-cover"
+                        />
+                      ) : (
+                        <div className="w-24 h-24 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4">
+                          <span className="text-2xl font-bold text-primary">
                             {getInitials(member.name)}
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Member Details */}
-                      <div className="flex-1">
-                        <h3 className="text-2xl font-bold mb-2">{member.name}</h3>
-                        <p className="text-primary font-semibold mb-4">{member.role}</p>
-                        {member.bio && (
-                          <p className="text-muted-foreground mb-6">{member.bio}</p>
-                        )}
-                        
-                        {/* Contact Information */}
-                        <div className="flex flex-col gap-2">
-                          {member.email && (
-                            <a 
-                              href={`mailto:${member.email}`} 
-                              className="flex items-center gap-2 text-primary hover:underline"
-                            >
-                              <Mail size={18} />
-                              <span className="text-sm">{member.email}</span>
-                            </a>
-                          )}
-                          {member.phone && (
-                            <div className="flex items-center gap-2 text-muted-foreground">
-                              <Phone size={18} />
-                              <span className="text-sm">{member.phone}</span>
-                            </div>
-                          )}
+                          </span>
                         </div>
-                      </div>
+                      )}
+                      <h3 className="text-xl font-semibold mb-2">{member.name}</h3>
+                      <Badge variant="secondary" className="mb-4">
+                        {member.role}
+                      </Badge>
+                      <p className="text-sm text-muted-foreground mb-4">
+                        {member.bio}
+                      </p>
+                      <a
+                        href={`mailto:${member.email}`}
+                        className="text-primary hover:underline text-sm"
+                      >
+                        {member.email}
+                      </a>
                     </div>
                   </Card>
                 ))}
@@ -159,15 +100,65 @@ export default function AboutPage() {
           </div>
         </section>
 
-        {/* Project Info */}
-        <section className="py-20 bg-secondary">
-          <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-            <h2 className="text-4xl font-bold mb-6">Faculty of Computing, SLIIT</h2>
-            <p className="text-lg text-muted-foreground mb-8">
-              This research project is part of the final-year curriculum at the Faculty of Computing, Sri Lanka
-              Institute of Information Technology. Our team is committed to delivering innovative solutions and
-              contributing to the field of computing.
-            </p>
+        {/* Mission Section */}
+        <section className="py-20 bg-background">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+              <div>
+                <h2 className="text-4xl font-bold mb-6">Our Mission</h2>
+                <p className="text-lg text-muted-foreground mb-6">
+                  We are committed to advancing the field of artificial intelligence in healthcare through 
+                  rigorous research, innovative solutions, and collaborative partnerships.
+                </p>
+                <ul className="space-y-3">
+                  <li className="flex items-center gap-3">
+                    <div className="w-2 h-2 bg-primary rounded-full"></div>
+                    <span>Develop cutting-edge AI solutions for healthcare</span>
+                  </li>
+                  <li className="flex items-center gap-3">
+                    <div className="w-2 h-2 bg-primary rounded-full"></div>
+                    <span>Foster interdisciplinary collaboration</span>
+                  </li>
+                  <li className="flex items-center gap-3">
+                    <div className="w-2 h-2 bg-primary rounded-full"></div>
+                    <span>Contribute to scientific knowledge</span>
+                  </li>
+                  <li className="flex items-center gap-3">
+                    <div className="w-2 h-2 bg-primary rounded-full"></div>
+                    <span>Train the next generation of researchers</span>
+                  </li>
+                </ul>
+              </div>
+              <div className="bg-muted/50 p-8 rounded-lg">
+                <h3 className="text-2xl font-bold mb-4">Research Focus Areas</h3>
+                <div className="space-y-4">
+                  <div>
+                    <h4 className="font-semibold mb-2">Cultural Heritage Preservation through VR</h4>
+                    <p className="text-sm text-muted-foreground">
+                      Exploring how Virtual Reality can digitally preserve and recreate sacred heritage sites like the Anuradhapura Atamasthana to provide global accessibility and promote cultural education.
+                    </p>
+                  </div>
+                  <div>
+                    <h4 className="font-semibold mb-2">Biofeedback and Meditation Integration (BSRT System)</h4>
+                    <p className="text-sm text-muted-foreground">
+                      Investigating the use of biometric sensors such as heart rate and HRV trackers in VR meditation to measure and visualize users' physiological and emotional states before and after meditation.
+                    </p>
+                  </div>
+                  <div>
+                    <h4 className="font-semibold mb-2">User Interface (UI) and User Experience (UX) Optimization in VR</h4>
+                    <p className="text-sm text-muted-foreground">
+                      Designing and evaluating user-friendly, culturally inclusive interfaces that enhance usability, accessibility, and immersion for both local and international audiences.
+                    </p>
+                  </div>
+                  <div>
+                    <h4 className="font-semibold mb-2">AI Chatbot and 3D Performance Optimization in Immersive Environments</h4>
+                    <p className="text-sm text-muted-foreground">
+                      Implementing multilingual AI chatbots for interactive cultural storytelling and analyzing 3D model optimization techniques to maintain high visual quality with smooth VR performance.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </section>
       </main>

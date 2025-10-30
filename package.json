@@ -4,10 +4,16 @@
   "private": true,
   "scripts": {
     "build": "next build",
+    "build:static": "next build",
     "dev": "next dev",
     "dev:network": "node start-network.js",
     "lint": "eslint .",
-    "start": "next start"
+    "start": "next start",
+    "serve:static": "node serve-static.js",
+    "serve:node": "node serve-static-node.js",
+    "serve:python": "python serve-static-python.py",
+    "update-home": "node update-home-content.js",
+    "update-team": "node update-team-members.js"
   },
   "dependencies": {
     "@hookform/resolvers": "^3.10.0",
@@ -45,6 +51,7 @@
     "cmdk": "1.0.4",
     "date-fns": "4.1.0",
     "embla-carousel-react": "8.5.1",
+    "express": "^5.1.0",
     "input-otp": "1.4.1",
     "lucide-react": "^0.454.0",
     "next": "16.0.0",
